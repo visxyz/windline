@@ -80,6 +80,17 @@ def geocode(query: str) -> list[dict]:
     if not query:
         return []
 
+    # states the user explicitly named, so 'clifton maine' ranks Clifton ME first
+    toks = query.replace(",", " ").split()
+    full_states = {s.lower() for s in US_STATES.values()}
+    wanted_states: set[str] = set()
+    for n in (3, 2, 1):
+        if len(toks) > n:
+            tail = " ".join(w.lower().rstrip(".") for w in toks[-n:])
+            state = US_STATES_INV.get(tail)
+            if state:
+                wanted_states.add(state)
+
     variants: list[str] = [query]
     toks = query.replace(",", " ").split()
     full_states = {s.lower() for s in US_STATES.values()}
@@ -114,10 +125,13 @@ def geocode(query: str) -> list[dict]:
             break
 
     hits = list(seen.values())
-    us = [h for h in hits if h["us"]]
+    # hits in a state the user named come first, then US by population
+    named = [h for h in hits if h["us"] and any(s in h["name"] for s in wanted_states)]
+    us = [h for h in hits if h["us"] and h not in named]
     others = [h for h in hits if not h["us"]]
+    named.sort(key=lambda h: h["pop"], reverse=True)
     us.sort(key=lambda h: h["pop"], reverse=True)
-    ranked = (us + others)[:8]
+    ranked = (named + us + others)[:8]
     for h in ranked:
         h.pop("us", None)
         h.pop("pop", None)
