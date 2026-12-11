@@ -9,9 +9,9 @@ rem  3. A browser window opens: log in to GitHub once
 rem ============================================================
 setlocal
 
-set GH_USER=YOUR-USERNAME
+set GH_USER=visxyz
 
-if "%GH_USER%"=="YOUR-USERNAME" (
+if "%GH_USER%"=="visxyz" (
     echo Edit this file first: replace YOUR-USERNAME with your GitHub username.
     pause
     exit /b 1
