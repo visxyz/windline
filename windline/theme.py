@@ -239,7 +239,12 @@ html,body,[class*="css"]{font-family:'Inter',sans-serif!important;color:var(--te
   var(--bg)!important;color:var(--text)}
 [data-testid="stHeader"]{background:transparent}
 #MainMenu,footer{visibility:hidden}
-[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="stAppDeployButton"],[data-testid="stStatusWidget"]{display:none}
+[data-testid="stDecoration"],[data-testid="stStatusWidget"],[data-testid="stBaseButton-header"]{display:none}
+[data-testid="stToolbar"]{background:transparent}
+/* the chevron that re-opens the sidebar after it is collapsed — vital on mobile */
+[data-testid="stExpandSidebarButton"]{position:fixed!important;top:.55rem!important;left:.55rem!important;z-index:1000!important;
+  background:var(--panel)!important;border:1px solid var(--line2)!important;border-radius:10px!important;
+  color:var(--text)!important;opacity:1!important}
 h1,h2,h3,h4{font-family:'Sora',sans-serif!important;letter-spacing:-.035em;color:var(--text)!important}
 h1{font-size:1.9rem!important;font-weight:800!important}
 h2{font-size:1.3rem!important}
@@ -391,6 +396,29 @@ div[data-testid="stAlert"] p{font-size:.85rem}
 .wl-obs{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:800;background:var(--panel);border:1px solid var(--line2);
   border-radius:99px;padding:6px 14px;font:500 .64rem 'JetBrains Mono';color:var(--text);letter-spacing:.05em;display:flex;align-items:center;gap:10px;white-space:nowrap}
 [data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+/* ---------- mobile ---------- */
+@media(max-width:820px){
+  /* sidebar becomes a slide-in drawer, never pinned over content */
+  [data-testid="stSidebar"]{min-width:0!important;max-width:min(80vw,300px)!important;width:min(80vw,300px)!important}
+  [data-testid="stSidebar"]>div{padding:.75rem}
+  /* tighter page density */
+  [data-testid="stMainBlockContainer"],section.stMain [data-testid="stAppViewBlockContainer"]{padding:.7rem .8rem 4rem!important}
+  .wl-pagetitle{font-size:1.22rem}
+  .wl-hero{padding:16px 14px;border-radius:14px}
+  .wl-hero .temp{font-size:3rem}
+  .wl-hero .wxicon{font-size:3.2rem;right:4%;top:12%}
+  .wl-hero .chips{position:static;margin-top:10px;flex-wrap:wrap}
+  .wl-hero .meta{gap:8px}
+  .wl-kpis{grid-template-columns:repeat(2,1fr)!important}
+  .wl-kpi{min-height:0}
+  .wl-foot{font-size:.6rem;line-height:1.45}
+  .wl-topbar{gap:7px}
+}
+@media(max-width:480px){
+  .wl-kpis{grid-template-columns:1fr 1fr!important}
+  .wl-hero .temp{font-size:2.6rem}
+}
 </style>
 """
 

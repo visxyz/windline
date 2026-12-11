@@ -21,7 +21,7 @@ from windline import archive, charts, data, process
 from windline import theme as ui
 
 st.set_page_config(page_title="WINDLINE — Weather",
-                   page_icon=str(ui.FAVICON), layout="wide", initial_sidebar_state="expanded")
+                   page_icon=str(ui.FAVICON), layout="wide", initial_sidebar_state="auto")
 
 # ------------------------------------------------------------------ settings
 SETTINGS = ui.load_settings()
@@ -573,6 +573,9 @@ elif page == "Live Radar":
             "updates every ~10 minutes. Use Play to replay the last two hours.</div>",
             unsafe_allow_html=True)
         radar_html = f"""
+    <style>
+      @media(max-width:640px){{ #wl-map{{height:400px}} #wl-frame{{font-size:.58rem;padding:5px 10px}} }}
+    </style>
     <div style="position:relative">
       <div id="wl-map" style="height:640px;border:1px solid var(--line2);border-radius:18px;overflow:hidden"></div>
       <div id="wl-frame" class="wl-obs">RADAR · loading…</div>
@@ -624,6 +627,9 @@ elif page == "Live Radar":
         st.info(f"Radar frame service is unavailable right now ({radar.get('reason','')}). "
                 "Showing the NEXRAD backup layer — the latest national mosaic.")
         radar_html = f"""
+    <style>
+      @media(max-width:640px){{ #wl-map{{height:400px}} }}
+    </style>
     <div style="position:relative">
       <div id="wl-map" style="height:640px;border:1px solid #27394f;border-radius:18px;overflow:hidden"></div>
       <div id="wl-frame" style="position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:800;background:rgba(8,13,22,.88);border:1px solid #27394f;border-radius:99px;padding:6px 14px;font:500 .64rem 'JetBrains Mono';color:#c6d6e4">NEXRAD · LATEST MOSAIC</div>
