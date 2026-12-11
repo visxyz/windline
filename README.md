@@ -5,17 +5,19 @@ themes, a beginner-friendly Precipitation Lab, a clean animated radar with real
 frame timestamps, an SQLite forecast archive, per-model comparisons (HRRR, GFS,
 ECMWF, NBM), and National Weather Service alerts — all keyless.
 
-## Workspaces
+## Pages
 
-| Workspace | What it does |
+Navigation is grouped in the sidebar: **Forecast** (Today · Hourly · 10 Day), **In depth** (Rain · Wind · Models), **Radar & maps** (Radar) and **More** (History · About).
+
+| Page | What it does |
 |---|---|
-| **Command Center** | Hero conditions panel, active NWS alerts, KPI tiles, 12-hour strip, precipitation signal, 5-day outlook |
-| **Hourly Timeline** | 24/48/72-hour temperature and wind charts plus a fully unit-labeled table |
-| **Precipitation Lab** | Hourly cards with PoP (%), QPF (in), intensity categories, rain window, peak period, snow/rain transitions, accumulation charts, hover term explanations |
-| **10-Day Outlook** | Daily temperature-range chart, gust chart and day cards with PoP / QPF / Gust |
-| **Wind Intelligence** | Sustained wind and gusts in mph, gust timeline, daily max gusts, direction-shift detection, peak timing |
-| **Live Radar** | Smoothed RainViewer national radar — replay the last two hours with a Play/Pause frame loop, real scan timestamps, adjustable intensity and speed. **No API key, no watermark** |
-| **Model Desk** | Real HRRR, GFS, ECMWF and NBM hourly runs via the Open-Meteo model gateway; spread, peak timing, archive coverage. RRFS is honestly labeled *not connected* |
+| **Today** | Big current-conditions hero card, active NWS alerts, KPI tiles, 12-hour strip, precipitation signal, 5-day outlook |
+| **Hourly** | 24/48/72-hour temperature and wind charts plus a fully unit-labeled table |
+| **Rain** | Hourly cards with PoP (%), QPF (in), intensity categories, rain window, peak period, snow/rain transitions, accumulation charts, hover term explanations |
+| **10 Day** | Daily temperature-range chart, gust chart and day cards with PoP / QPF / Gust |
+| **Wind** | Sustained wind and gusts in mph, gust timeline, daily max gusts, direction-shift detection, peak timing |
+| **Radar** | Smoothed RainViewer national radar — replay the last two hours with a Play/Pause frame loop, real scan timestamps, adjustable intensity and speed. **No API key, no watermark** |
+| **Models** | Real HRRR, GFS, ECMWF and NBM hourly runs via the Open-Meteo model gateway; spread, peak timing, archive coverage. RRFS is honestly labeled *not connected* |
 | **History** | Everything WINDLINE has forecast: a browsable forecast log with CSV export, plus per-visit condition snapshots |
 | **About** | Data sources, method, limitations and a plain-language glossary |
 
@@ -75,7 +77,7 @@ amounts (`QPF in`).
 ## Project files
 
 ```
-app.py                      Streamlit application (all nine workspaces)
+app.py                      Streamlit application (nine grouped pages)
 windline/                   Package: theme, data, archive, process, charts
 data/windline_archive.sqlite  Local archive (created/migrated automatically)
 requirements.txt            Dependencies

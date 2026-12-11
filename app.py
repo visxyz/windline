@@ -1,7 +1,8 @@
 """WINDLINE — nationwide US weather platform.
 
-Workspaces: Command Center · Hourly Timeline · Precipitation Lab · 10-Day Outlook ·
-Wind Intelligence · Live Radar · Model Desk · History · About.
+Sidebar pages, grouped like a consumer weather site:
+Forecast (Today · Hourly · 10 Day) · In depth (Rain · Wind · Models) ·
+Radar & maps (Radar) · More (History · About).
 
 Forecast source: Open-Meteo (°F, mph, in). Alerts: National Weather Service.
 Radar: RainViewer public frames (keyless, cleaned) with an IEM NEXRAD fallback.
@@ -31,13 +32,20 @@ archive.init_db()
 
 DEFAULT_PLACE = {"name": "Bangor, Maine", "label": "Bangor, Maine, USA", "lat": 44.8012,
                  "lon": -68.7778, "timezone": "auto"}
-PAGES = ["Command Center", "Hourly Timeline", "Precipitation Lab", "10-Day Outlook",
-         "Wind Intelligence", "Live Radar", "Model Desk", "History", "About"]
+NAV_GROUPS = [("Forecast", ["Today", "Hourly", "10 Day"]),
+              ("In depth", ["Rain", "Wind", "Models"]),
+              ("Radar & maps", ["Radar"]),
+              ("More", ["History", "About"])]
+PAGES = [p for _, items in NAV_GROUPS for p in items]
+_PAGE_ALIASES = {"Command Center": "Today", "Hourly Timeline": "Hourly",
+                 "Precipitation Lab": "Rain", "10-Day Outlook": "10 Day",
+                 "Wind Intelligence": "Wind", "Model Desk": "Models",
+                 "Live Radar": "Radar"}
 
 if "place" not in st.session_state:
     st.session_state.place = DEFAULT_PLACE.copy()
 if "page" not in st.session_state:
-    st.session_state.page = "Command Center"
+    st.session_state.page = "Today"
 
 # ================================================================== sidebar
 with st.sidebar:
@@ -87,10 +95,20 @@ with st.sidebar:
             data.fetch_model_forecast.clear(place["lat"], place["lon"], place["timezone"], m)
         st.rerun()
 
-    st.markdown(ui.eyebrow("Workspaces"), unsafe_allow_html=True)
+    # -------- grouped navigation (single source of truth: st.session_state.page) --------
     if st.session_state.page not in PAGES:
-        st.session_state.page = "Command Center"
-    st.radio("Navigation", PAGES, key="page", label_visibility="collapsed")
+        st.session_state.page = _PAGE_ALIASES.get(st.session_state.page, "Today")
+    for _g, _items in NAV_GROUPS:  # a radio whose value changed since last run was clicked
+        _key = f"nav_{_g}"
+        if st.session_state.get(_key) != st.session_state.get(f"{_key}_last"):
+            st.session_state.page = st.session_state.get(_key) or st.session_state.page
+    for _g, _items in NAV_GROUPS:  # realign every radio with the active page
+        _key = f"nav_{_g}"
+        st.session_state[_key] = st.session_state.page if st.session_state.page in _items else None
+        st.session_state[f"{_key}_last"] = st.session_state[_key]
+    for _g, _items in NAV_GROUPS:
+        st.markdown(ui.eyebrow(_g), unsafe_allow_html=True)
+        st.radio(_g, _items, key=f"nav_{_g}", index=None, label_visibility="collapsed")
 
     # ---------------- settings ----------------
     with st.expander("⚙ Settings"):
@@ -256,23 +274,26 @@ def plot(fig, height: int):
 page = st.session_state.page
 
 # ================================================================== COMMAND CENTER
-if page == "Command Center":
-    page_header("Command Center", "Current conditions, alerts, and the next 12 hours.")
+if page == "Today":
+    page_header("Today", f"Current conditions, alerts and the next 12 hours for {place['name']}.")
     today = daily.iloc[0] if not daily.empty else {}
     local_date = now.strftime("%A, %B %d") if now is not None else datetime.now().strftime("%A, %B %d")
     hi = process.fmt(today.get("temperature_2m_max"), "°F") if hasattr(today, "get") else "—"
     lo = process.fmt(today.get("temperature_2m_min"), "°F") if hasattr(today, "get") else "—"
     st.markdown(
         f"<div class='wl-hero'><div class='wl-eyebrow'>{ui.esc(local_date.upper())}</div>"
-        f"<div class='place'>⌖ {ui.esc(place['name'])}</div>"
-        f"<div class='temp'>{ui.esc(process.fmt(current.get('temperature_2m'), '°'))}</div>"
-        f"<div class='cond'>{ui.esc(condition)}</div>"
-        f"<div class='meta'><span>Feels like {ui.esc(process.fmt(current.get('apparent_temperature'), '°F'))}</span>"
-        f"<span>High {ui.esc(hi)} · Low {ui.esc(lo)}</span>"
-        f"<span>Humidity {ui.esc(process.fmt(current.get('relative_humidity_2m'), '%'))}</span></div>"
-        f"<div class='wxicon'>{icon}</div>"
-        f"<div class='chips'><span class='wl-pill'>Local time {ui.esc(now.strftime('%I:%M %p').lstrip('0') if now is not None else '—')}</span></div>"
-        "</div>", unsafe_allow_html=True)
+        f"<div class='place'>⌖ {ui.esc(place['name'])}"
+        f"<span class='lt'>Local time {ui.esc(now.strftime('%I:%M %p').lstrip('0') if now is not None else '—')}</span></div>"
+        f"<div class='mainrow'><div class='temp'>{ui.esc(process.fmt(current.get('temperature_2m'), '°'))}</div>"
+        f"<div class='condcol'><div class='wxicon'>{icon}</div><div class='cond'>{ui.esc(condition)}</div></div></div>"
+        f"<div class='statline'>"
+        f"<div class='stat'><div class='sl'>Feels like</div><div class='sv'>{ui.esc(process.fmt(current.get('apparent_temperature'), '°F'))}</div></div>"
+        f"<div class='stat'><div class='sl'>High</div><div class='sv'>{ui.esc(hi)}</div></div>"
+        f"<div class='stat'><div class='sl'>Low</div><div class='sv'>{ui.esc(lo)}</div></div>"
+        f"<div class='stat'><div class='sl'>Wind</div><div class='sv'>{ui.esc(process.fmt(current.get('wind_speed_10m'), ' mph'))}</div></div>"
+        f"<div class='stat'><div class='sl'>Humidity</div><div class='sv'>{ui.esc(process.fmt(current.get('relative_humidity_2m'), '%'))}</div></div>"
+        f"<div class='stat'><div class='sl'>Rain next hr</div><div class='sv'>{ui.esc(process.fmt(current.get('precipitation'), ' in', 2))}</div></div>"
+        f"</div></div>", unsafe_allow_html=True)
 
     st.markdown(ui.section("Active alerts", "National Weather Service"), unsafe_allow_html=True)
     alerts_panel(limit=3)
@@ -285,8 +306,6 @@ if page == "Command Center":
         ("Humidity", f"{ui.esc(process.fmt(current.get('relative_humidity_2m')))} <small>%</small>",
          f"Dew point {ui.esc(process.fmt(current.get('dew_point_2m'), ' °F', 1))}"),
         ("Pressure", f"{ui.esc(process.fmt(current.get('pressure_msl')))} <small>hPa</small>", "Sea level"),
-        ("Rainfall", f"{ui.esc(process.fmt(current.get('precipitation'), '', 2))} <small>in</small>", "Last hour"),
-        ("Visibility", f"{ui.esc(process.fmt(current.get('visibility'), '', 0))} <small>ft</small>", "At the surface"),
     ])
 
     st.markdown(ui.section("Next 12 hours", "Temperature · gusts in mph · chance of rain"), unsafe_allow_html=True)
@@ -322,8 +341,8 @@ if page == "Command Center":
         st.markdown(ui.state_panel("📅", "Daily outlook unavailable"), unsafe_allow_html=True)
 
 # ================================================================== HOURLY TIMELINE
-elif page == "Hourly Timeline":
-    page_header("Hourly Timeline", "Hourly temperature, wind and precipitation for the next three days.")
+elif page == "Hourly":
+    page_header("Hourly Forecast", "Temperature, wind and precipitation, hour by hour.")
     if up.empty:
         st.markdown(ui.state_panel("🕒", "No hourly data available for this location"), unsafe_allow_html=True)
         st.stop()
@@ -362,8 +381,8 @@ elif page == "Hourly Timeline":
         rows, 460), unsafe_allow_html=True)
 
 # ================================================================== PRECIPITATION LAB
-elif page == "Precipitation Lab":
-    page_header("Precipitation Lab", "When it rains, how much, and how likely — hour by hour.")
+elif page == "Rain":
+    page_header("Rain", "When it rains, how much, and how likely — hour by hour.")
     if up.empty:
         st.markdown(ui.state_panel("🌧", "No hourly precipitation data available"), unsafe_allow_html=True)
         st.stop()
@@ -394,7 +413,8 @@ elif page == "Precipitation Lab":
             unsafe_allow_html=True)
     else:
         st.markdown(ui.state_panel("🌤", "No rain expected in this window",
-                                   f"Highest hourly chance is {win['max_pop']:.0f}% — comfortably low."))
+                                   f"Highest hourly chance is {win['max_pop']:.0f}% — comfortably low."),
+                    unsafe_allow_html=True)
     kpi_row([
         ("Rainfall total", f"{ui.esc(process.fmt(win['qpf_total'], '', 2))} <small>in</small>", "Expected, entire window"),
         ("Snowfall total", f"{ui.esc(process.fmt(win['snow_total'], '', 2))} <small>in</small>", "Accumulation"),
@@ -465,10 +485,10 @@ elif page == "Precipitation Lab":
              {"label": "Intensity"}, {"label": "Humidity", "num": True}],
             rows, 420), unsafe_allow_html=True)
     st.markdown("<div class='wl-note'>Forecasts arrive hour by hour. For minute-by-minute radar tracking, "
-                "use the Live Radar workspace.</div>", unsafe_allow_html=True)
+                "open the <b>Radar</b> tab.</div>", unsafe_allow_html=True)
 
 # ================================================================== 10-DAY OUTLOOK
-elif page == "10-Day Outlook":
+elif page == "10 Day":
     page_header("10-Day Outlook", "Daily highs, lows, rain chances and peak gusts for the week ahead.")
     if daily.empty:
         st.markdown(ui.state_panel("📅", "Daily outlook unavailable"), unsafe_allow_html=True)
@@ -495,8 +515,8 @@ elif page == "10-Day Outlook":
     st.markdown(f"<div class='wl-strip'>{''.join(cards)}</div>", unsafe_allow_html=True)
 
 # ================================================================== WIND INTELLIGENCE
-elif page == "Wind Intelligence":
-    page_header("Wind Intelligence", "Sustained wind, gusts and direction for the coming days.")
+elif page == "Wind":
+    page_header("Wind", "Sustained wind, gusts and direction for the coming days.")
     if up.empty:
         st.markdown(ui.state_panel("🍃", "No hourly wind data available"), unsafe_allow_html=True)
         st.stop()
@@ -548,11 +568,11 @@ elif page == "Wind Intelligence":
          {"label": "Gusts", "num": True}],
         rows, 440), unsafe_allow_html=True)
     st.markdown("<div class='wl-note'>Want to see how the models disagree on gusts? "
-                "Open the <b>Model Desk</b>.</div>", unsafe_allow_html=True)
+                "Open the <b>Models</b> tab.</div>", unsafe_allow_html=True)
 
 # ================================================================== LIVE RADAR
-elif page == "Live Radar":
-    page_header("Live Radar", "National radar, animated for the past two hours.")
+elif page == "Radar":
+    page_header("Radar", "National radar, animated for the past two hours.")
     lat, lon = place["lat"], place["lon"]
     radar = data.fetch_radar_frames()
     opacity = SETTINGS["radar_opacity"] / 100
@@ -650,8 +670,8 @@ elif page == "Live Radar":
     alerts_panel()
 
 # ================================================================== MODEL DESK
-elif page == "Model Desk":
-    page_header("Model Desk", "Compare today's leading forecast models, side by side.")
+elif page == "Models":
+    page_header("Models", "Compare today's leading forecast models, side by side.")
 
     REGISTRY = [
         {"key": "HRRR", "om": "gfs_hrrr", "desc": "NOAA High-Resolution Rapid Refresh · sharp detail, United States"},
@@ -711,7 +731,8 @@ elif page == "Model Desk":
     n_live = len(live)
     if not live:
         st.markdown(ui.state_panel("🧮", "No model data could be retrieved",
-                                   "Every request failed — WINDLINE never invents values. Try again shortly."))
+                                   "Every request failed — WINDLINE never invents values. Try again shortly."),
+                    unsafe_allow_html=True)
         st.stop()
 
     win_dfs: dict[str, pd.DataFrame] = {}
@@ -756,7 +777,8 @@ elif page == "Model Desk":
     stats = archive.run_stats()
     if stats.empty:
         st.markdown(ui.state_panel("🗄", "History is building",
-                                   "Every visit adds to it. Accuracy scoring switches on once enough history exists."))
+                                   "Every visit adds to it. Accuracy scoring switches on once enough history exists."),
+                    unsafe_allow_html=True)
     else:
         stats["first_run"] = pd.to_datetime(stats["first_run"], utc=True).dt.strftime("%b %d, %H:%M")
         stats["last_run"] = pd.to_datetime(stats["last_run"], utc=True).dt.strftime("%b %d, %H:%M")
@@ -778,7 +800,8 @@ elif page == "History":
         runs = archive.load_runs(limit=4000)
         if runs.empty:
             st.markdown(ui.state_panel("🗄", "Nothing logged yet",
-                                       "Records build up automatically as you use WINDLINE."))
+                                       "Records build up automatically as you use WINDLINE."),
+                        unsafe_allow_html=True)
         else:
             locations = ["All locations"] + sorted(runs["location"].unique().tolist())
             loc = st.selectbox("Location", locations, label_visibility="collapsed")
@@ -825,7 +848,8 @@ elif page == "History":
             hist = pd.DataFrame(columns=archive.SNAPSHOT_COLUMNS)
         if hist.empty:
             st.markdown(ui.state_panel("🗄", "No snapshots for this location yet",
-                                       "They build up automatically as you browse WINDLINE."))
+                                       "They build up automatically as you browse WINDLINE."),
+                        unsafe_allow_html=True)
         else:
             st.markdown(f"<div class='wl-card'><div class='lab'>Snapshots · {ui.esc(place['name'])}</div>"
                         f"<div class='val'>{len(hist)}</div></div>", unsafe_allow_html=True)

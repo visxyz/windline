@@ -23,20 +23,22 @@ BARE_CONFIG = {"displayModeBar": False}
 
 
 def styled(fig: go.Figure, height: int = 320, legend: bool = True) -> go.Figure:
+    """Readable-by-default chrome: big ticks, units live in the legend + hover,
+    no axis-title clutter, whisper-quiet gridlines."""
     fig.update_layout(
         template=PAL["template"], paper_bgcolor=PAL["paper"], plot_bgcolor=PAL["paper"],
-        font={"color": PAL["text"], "family": "Inter, sans-serif", "size": 12},
-        height=height, margin=dict(l=14, r=20, t=18, b=26),
+        font={"color": PAL["text"], "family": "Inter, sans-serif", "size": 13.5},
+        height=height, margin=dict(l=10, r=26, t=30, b=30),
         showlegend=legend,
-        legend=dict(orientation="h", yanchor="bottom", y=1.04, x=0,
-                    bgcolor="rgba(0,0,0,0)", font=dict(size=11)),
+        legend=dict(orientation="h", yanchor="bottom", y=1.06, x=0,
+                    bgcolor="rgba(0,0,0,0)", font=dict(size=13)),
         hovermode="x unified",
-        hoverlabel=dict(font=dict(family="Inter", size=12.5), align="left"),
+        hoverlabel=dict(font=dict(family="Inter", size=14), align="left"),
     )
-    fig.update_xaxes(showgrid=False, zeroline=False, linecolor=PAL["grid"],
-                     tickfont=dict(size=10.5), nticks=9)
-    fig.update_yaxes(gridcolor=PAL["grid"], zeroline=False, tickfont=dict(size=10.5),
-                     gridwidth=1)
+    fig.update_xaxes(showgrid=False, zeroline=False, showline=False,
+                     tickfont=dict(size=12.5), nticks=8)
+    fig.update_yaxes(gridcolor=PAL["grid"], gridwidth=1, zeroline=False, showline=False,
+                     tickfont=dict(size=12))
     return fig
 
 
@@ -47,13 +49,13 @@ def _x(fig: go.Figure) -> go.Figure:
 
 # ------------------------------------------------------------------ charts
 def temp_chart(df, height: int = 300) -> go.Figure:
-    lo = df["temperature_2m"].min()
-    hi = df["apparent_temperature"].max()
+    lo = min(df["temperature_2m"].min(), df["apparent_temperature"].min())
+    hi = max(df["temperature_2m"].max(), df["apparent_temperature"].max())
     pad = max((hi - lo) * 0.15, 1.5)
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=df["time"], y=df["temperature_2m"], name="Actual temp",
-        line=dict(color=PAL["accent"], width=3), mode="lines",
+        x=df["time"], y=df["temperature_2m"], name="Temperature (°F)",
+        line=dict(color=PAL["accent"], width=3.5), mode="lines",
         fill="tozeroy", fillcolor="rgba(0,0,0,0)",
         customdata=df["temperature_2m"],
         hovertemplate="%{x|%a %I %p}<br><b>%{customdata:.1f}°F</b><extra>Temp</extra>"))
@@ -61,10 +63,9 @@ def temp_chart(df, height: int = 300) -> go.Figure:
     fig.add_trace(go.Scatter(
         x=pd.concat([df["time"], df["time"][::-1]]),
         y=pd.concat([df["apparent_temperature"], df["temperature_2m"][::-1]]),
-        name="Feels like", fill="tonexty", fillcolor="rgba(160,120,255,.10)",
+        name="Feels like (°F)", fill="tonexty", fillcolor="rgba(160,120,255,.10)",
         line=dict(color=PAL["violet"], width=1.8, dash="dot"), mode="lines",
         hovertemplate="%{x|%a %I %p}<br><b>%{y:.1f}°F</b><extra>Feels like</extra>"))
-    fig.update_layout(yaxis_title="Temperature (°F)")
     fig.update_yaxes(range=[lo - pad, hi + pad])
     return styled(_x(fig), height)
 
@@ -72,22 +73,35 @@ def temp_chart(df, height: int = 300) -> go.Figure:
 def wind_chart(df, height: int = 300) -> go.Figure:
     fig = go.Figure()
     fig.add_trace(go.Bar(
-        x=df["time"], y=df["wind_speed_10m"], name="Wind",
+        x=df["time"], y=df["wind_speed_10m"], name="Sustained wind (mph)",
         marker_color=PAL["accent"], opacity=.42, marker_line_width=0,
         hovertemplate="%{x|%a %I %p}<br><b>%{y:.0f} mph</b><extra>Wind</extra>"))
     fig.add_trace(go.Scatter(
-        x=df["time"], y=df["wind_gusts_10m"], name="Gusts",
-        line=dict(color=PAL["amber"], width=3), mode="lines",
+        x=df["time"], y=df["wind_gusts_10m"], name="Gusts (mph)",
+        line=dict(color=PAL["amber"], width=3.5), mode="lines",
         hovertemplate="%{x|%a %I %p}<br><b>%{y:.0f} mph</b><extra>Gust</extra>"))
-    fig.update_layout(yaxis_title="Wind speed (mph)")
     return styled(_x(fig), height)
 
 
-def _qpf_dtick(max_val: float) -> float:
-    for step in (0.005, 0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1.0):
-        if max_val <= step * 4:
-            return step
-    return 2.0
+import math
+
+_Q_STEPS = (0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50)
+
+
+def _qrange(qmax: float) -> list[float]:
+    """Zero-safe y range for amount axes: an all-zero series would otherwise give
+    Plotly a degenerate [0, 0] range that renders as garbage in the corner."""
+    return [0, next((s for s in _Q_STEPS if qmax <= s), 50)]
+
+
+def _qaxis(top: float) -> dict:
+    """Round top + round tick steps, never duplicate labels."""
+    d = top / 4
+    if d > 0:
+        sig = 10 ** math.floor(math.log10(d))
+        d = max(round(d / sig) * sig, 0.01)
+    return dict(range=[0, top], dtick=d,
+                tickformat=".0f" if top >= 2 else ".2f")
 
 
 def precip_chart(df, height: int = 330) -> go.Figure:
@@ -95,51 +109,53 @@ def precip_chart(df, height: int = 330) -> go.Figure:
     fig = go.Figure()
     qmax = float(pd.to_numeric(df["precipitation"], errors="coerce").max() or 0)
     fig.add_trace(go.Bar(
-        x=df["time"], y=df["precipitation"], name="Rainfall amount",
+        x=df["time"], y=df["precipitation"], name="Amount (in)",
         marker_color=PAL["accent"], opacity=.9, marker_line_width=0,
         hovertemplate="%{x|%a %I %p}<br><b>%{y:.2f} in</b> expected<extra>QPF</extra>"))
     fig.add_trace(go.Scatter(
-        x=df["time"], y=df["precipitation_probability"], name="Chance of rain",
-        yaxis="y2", line=dict(color=PAL["pop"], width=3), mode="lines",
+        x=df["time"], y=df["precipitation_probability"], name="Chance (%)",
+        yaxis="y2", line=dict(color=PAL["pop"], width=3.5), mode="lines",
         fill="tozeroy", fillcolor="rgba(0,0,0,0)",
         customdata=df["precipitation_probability"],
         hovertemplate="%{x|%a %I %p}<br><b>%{customdata:.0f}%</b> chance<extra>PoP</extra>"))
     fig.update_layout(
-        yaxis=dict(title="Rainfall (in)", tickformat=".2f",
-                   dtick=_qpf_dtick(max(qmax, 0.01))),
-        yaxis2=dict(title="Chance (%)", overlaying="y", side="right", range=[0, 100],
+        yaxis=_qaxis(_qrange(qmax)[1]),
+        yaxis2=dict(overlaying="y", side="right", range=[0, 100],
                     tickvals=[0, 25, 50, 75, 100], ticktext=["0%", "25%", "50%", "75%", "100%"],
-                    showgrid=False),
+                    showgrid=False, tickfont=dict(size=12)),
     )
     return styled(_x(fig), height)
 
 
 def rain_snow_chart(df, height: int = 280) -> go.Figure:
     fig = go.Figure()
-    fig.add_trace(go.Bar(x=df["time"], y=df["rain"], name="Rain",
+    fig.add_trace(go.Bar(x=df["time"], y=df["rain"], name="Rain (in)",
                          marker_color=PAL["blue"], marker_line_width=0,
                          hovertemplate="%{x|%a %I %p}<br><b>%{y:.2f} in</b><extra>Rain</extra>"))
-    fig.add_trace(go.Bar(x=df["time"], y=df["snowfall"], name="Snow",
+    fig.add_trace(go.Bar(x=df["time"], y=df["snowfall"], name="Snow (in)",
                          marker_color=PAL["snow"], marker_line_width=0,
                          hovertemplate="%{x|%a %I %p}<br><b>%{y:.2f} in</b><extra>Snow</extra>"))
-    fig.update_layout(barmode="stack", yaxis=dict(title="Per hour (in)", tickformat=".2f"),
-                      yaxis_tickformat=".2f")
+    qmax = max(pd.to_numeric(df["rain"], errors="coerce").max() or 0,
+               pd.to_numeric(df["snowfall"], errors="coerce").max() or 0)
+    fig.update_layout(barmode="stack", yaxis=_qaxis(_qrange(qmax)[1]))
     return styled(_x(fig), height)
 
 
 def accumulation_chart(df, cum, height: int = 280) -> go.Figure:
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=df["time"], y=cum["qpf_cum"], name="Rain total",
-        line=dict(color=PAL["accent"], width=3), mode="lines", line_shape="spline",
+        x=df["time"], y=cum["qpf_cum"], name="Rain total (in)",
+        line=dict(color=PAL["accent"], width=3.5), mode="lines", line_shape="spline",
         fill="tozeroy", fillcolor="rgba(69,214,232,.10)",
         hovertemplate="%{x|%a %I %p}<br><b>%{y:.2f} in</b> so far<extra>Accumulated</extra>"))
     if cum["snow_cum"].sum() > 0:
         fig.add_trace(go.Scatter(
-            x=df["time"], y=cum["snow_cum"], name="Snow total",
+            x=df["time"], y=cum["snow_cum"], name="Snow total (in)",
             line=dict(color=PAL["snow"], width=2.6), mode="lines", line_shape="spline",
             hovertemplate="%{x|%a %I %p}<br><b>%{y:.2f} in</b><extra>Snow total</extra>"))
-    fig.update_layout(yaxis=dict(title="Total so far (in)", tickformat=".2f"))
+    qmax = max(pd.to_numeric(cum["qpf_cum"], errors="coerce").max() or 0,
+               pd.to_numeric(cum["snow_cum"], errors="coerce").max() or 0 if "snow_cum" in cum else 0)
+    fig.update_layout(yaxis=_qaxis(_qrange(qmax)[1]))
     return styled(_x(fig), height)
 
 
@@ -159,20 +175,18 @@ def temp_range_chart(daily, height: int = 340) -> go.Figure:
     fig.add_scatter(x=x, y=daily["temperature_2m_min"], name="Low", mode="markers",
                     marker=dict(color=PAL["blue"], size=8, symbol="line-ns", line=dict(width=2)),
                     hovertemplate="%{x}<br><b>%{y:.0f}°F</b> low<extra></extra>")
-    fig.update_layout(yaxis=dict(title="Temperature (°F)"))
     return styled(fig, height)
 
 
 def daily_gust_chart(daily, height: int = 300) -> go.Figure:
     x = daily["time"].dt.strftime("%a %b %-d")
     fig = go.Figure()
-    fig.add_trace(go.Bar(x=x, y=daily["wind_gusts_10m_max"], name="Gusts",
+    fig.add_trace(go.Bar(x=x, y=daily["wind_gusts_10m_max"], name="Peak gust (mph)",
                          marker_color=PAL["amber"], opacity=.85, marker_line_width=0, width=.5,
                          hovertemplate="%{x}<br><b>%{y:.0f} mph</b> peak gust<extra></extra>"))
-    fig.add_trace(go.Scatter(x=x, y=daily["wind_speed_10m_max"], name="Wind",
+    fig.add_trace(go.Scatter(x=x, y=daily["wind_speed_10m_max"], name="Sustained (mph)",
                              line=dict(color=PAL["accent"], width=2.6), mode="lines+markers",
                              hovertemplate="%{x}<br><b>%{y:.0f} mph</b> sustained<extra></extra>"))
-    fig.update_layout(yaxis_title="Wind (mph)")
     return styled(fig, height)
 
 
@@ -190,7 +204,6 @@ def model_compare_chart(dfs: dict, col: str, unit: str, height: int = 340) -> go
             x=df["time"], y=df[col], name=name,
             line=dict(color=palette[i % len(palette)], width=2.4), mode="lines",
             hovertemplate=f"%{{x|%a %I %p}}<br><b>%{{y:{fmt}}} {unit}</b><extra>{name}</extra>"))
-    fig.update_layout(yaxis_title=f"{nice.get(col, col)} ({unit})")
     return styled(_x(fig), height)
 
 
@@ -215,18 +228,16 @@ def model_spread_chart(dfs: dict, col: str, unit: str, height: int = 280) -> go.
                              hovertemplate="%{x|%a %I %p}<br><b>%{y:.1f} " + unit + "</b><extra>Median</extra>"))
     nice = {"wind_gusts_10m": "Gusts", "wind_speed_10m": "Wind", "temperature_2m": "Temperature",
             "precipitation": "Rainfall", "precipitation_probability": "Chance of rain"}
-    fig.update_layout(yaxis_title=f"{nice.get(col, col)} ({unit})")
     return styled(_x(fig), height)
 
 
 def archive_gust_chart(hist, height: int = 300) -> go.Figure:
     t = pd.to_datetime(hist["saved_at"], errors="coerce", utc=True)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=t, y=hist["gust_mph"], name="Gusts", mode="lines+markers",
+    fig.add_trace(go.Scatter(x=t, y=hist["gust_mph"], name="Gusts (mph)", mode="lines+markers",
                              line=dict(color=PAL["amber"], width=2.2), marker=dict(size=4),
                              hovertemplate="%{x|%b %d %I:%M %p} UTC<br><b>%{y:.1f} mph</b><extra>Gust</extra>"))
-    fig.add_trace(go.Scatter(x=t, y=hist["wind_mph"], name="Wind", mode="lines+markers",
+    fig.add_trace(go.Scatter(x=t, y=hist["wind_mph"], name="Wind (mph)", mode="lines+markers",
                              line=dict(color=PAL["accent"], width=1.8), marker=dict(size=4),
                              hovertemplate="%{x|%b %d %I:%M %p} UTC<br><b>%{y:.1f} mph</b><extra>Wind</extra>"))
-    fig.update_layout(yaxis_title="Wind (mph)")
     return styled(fig, height)
