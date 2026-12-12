@@ -107,6 +107,8 @@ html,body,[class*="css"]{font-family:'Inter',sans-serif!important;color:var(--te
 [data-testid="stHeader"]{background:transparent}
 #MainMenu,footer{visibility:hidden}
 [data-testid="stDecoration"],[data-testid="stStatusWidget"],[data-testid="stBaseButton-header"]{display:none}
+[data-testid="stHeader"],
+[data-testid="stHeader"] *{pointer-events:none!important}
 [data-testid="stToolbar"]{background:transparent;pointer-events:none}
 button,[data-testid="stBaseButton-secondary"]{pointer-events:auto!important}
 button>*,[data-testid="stBaseButton-secondary"] *{pointer-events:none!important}

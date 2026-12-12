@@ -130,7 +130,7 @@ if _search_error:
 cands = st.session_state.get("candidates") or []
 if cands:
     labels = [c["name"] for c in cands]
-    crow = st.columns([1, 220])
+    crow = st.columns([5, 1], vertical_alignment="center")
     with crow[0]:
         pick = st.selectbox(f"{len(cands)} matches — pick one", labels, key="candidate_pick")
     with crow[1]:
