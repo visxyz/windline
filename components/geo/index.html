@@ -3,13 +3,11 @@
 <body style="margin:0;height:0;overflow:hidden">
 <script>
 (function () {
-  var done = false, ipFix = null, gpsFix = null;
-  var gpsTimer = setTimeout(function () { gpsFix = null; trySend(); }, 4000);
+  var done = false, ipFix = null;
 
   function send(fix) {
     if (done) return;
     done = true;
-    clearTimeout(gpsTimer);
     var q = "?geo=" + fix.lat.toFixed(4) + "," + fix.lon.toFixed(4) +
             "&gn=" + encodeURIComponent((fix.name || "My location").slice(0, 80));
     // Streamlit sandboxed iframes can't navigate any ancestor frame, but they
@@ -21,23 +19,22 @@
     p.document.body.appendChild(s);
   }
 
-  function trySend() {
-    var f = gpsFix || ipFix;
-    if (f) send(f);
+  function viaIp() {
+    if (ipFix) { send(ipFix); return; }
+    fetch("https://ipapi.co/json/", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (j) {
+        if (typeof j.latitude !== "number" || typeof j.longitude !== "number") throw new Error("no fix");
+        ipFix = { lat: j.latitude, lon: j.longitude,
+                  name: [j.city, j.region].filter(Boolean).join(", ") || "My location" };
+        send(ipFix);
+      })
+      .catch(function () { /* detection unavailable — stay on the default place */ });
   }
 
-  // IP fallback: coarse city-level fix, no permission needed, usually lands first
-  fetch("https://ipapi.co/json/", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-    .then(function (j) {
-      if (typeof j.latitude !== "number" || typeof j.longitude !== "number") throw new Error("no fix");
-      ipFix = { lat: j.latitude, lon: j.longitude,
-                name: [j.city, j.region].filter(Boolean).join(", ") || "My location" };
-      trySend();
-    })
-    .catch(function () { /* stays on the default place */ });
-
-  // Precise GPS fix: wins if it resolves (with a place name) before the IP fix
+  // Shared GPS is the primary source: when the visitor allows it, their exact
+  // spot wins. Only a denial / unavailability / long-unanswered prompt falls
+  // back to the coarse IP fix.
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       function (pos) {
@@ -49,14 +46,17 @@
             var a = j.address || {};
             var name = [a.city || a.town || a.village || a.hamlet || a.municipality || "",
                         a.state || a.region || ""].filter(Boolean).join(", ");
-            gpsFix = { lat: lat, lon: lon, name: name || "My location" };
-            if (!ipFix) trySend();          // precise fix beats a pending IP fix
+            send({ lat: lat, lon: lon, name: name || "My location" });
           })
-          .catch(function () { if (!ipFix) trySend(); });
+          .catch(function () { send({ lat: lat, lon: lon, name: "My location" }); });
       },
-      function () { /* denied or unavailable — the IP fix carries on */ },
-      { enableHighAccuracy: false, timeout: 3500, maximumAge: 600000 }
+      function () { viaIp(); },               // denied / unavailable → IP fix
+      { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 }
     );
+    // visitor sitting on the prompt too long: use the IP fix rather than wait
+    setTimeout(viaIp, 11000);
+  } else {
+    viaIp();
   }
 })();
 </script>

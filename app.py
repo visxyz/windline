@@ -76,11 +76,14 @@ def _apply_geo_params() -> bool:
 
 if st.session_state.place["name"] == DEFAULT_PLACE["name"] and not st.session_state.get("geo_done"):
     if _apply_geo_params():
+        st.session_state["geo_toast"] = st.session_state.place["name"]
         st.rerun()  # reload the page fully on the detected place
     elif not st.session_state.get("geo_tried"):
         st.session_state["geo_tried"] = True
         components.html((Path(__file__).parent / "components" / "geo" / "index.html").read_text(encoding="utf-8"),
                         height=0, scrolling=False)
+if st.session_state.pop("geo_toast", None):
+    st.toast(f"📍 Using the location closest to you: {st.session_state.place['name']} — search to change it.")
 
 # ================================================================== top bar
 def _do_search() -> None:
