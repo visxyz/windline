@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -47,6 +48,39 @@ if "place" not in st.session_state:
     st.session_state.place = DEFAULT_PLACE.copy()
 if "page" not in st.session_state:
     st.session_state.page = "Today"
+
+# --- first visit: detect the visitor's nearest location (browser GPS with an
+# IP-based fallback). One attempt per session; never overrides a choice the
+# visitor already made. The fix is carried in the ?geo= query param, applied
+# once, then stripped from the URL.
+def _apply_geo_params() -> bool:
+    qp = st.query_params
+    geo_raw = qp.get("geo")
+    if not geo_raw:
+        return False
+    try:
+        glat, glon = (float(v) for v in geo_raw.split(","))
+        if not (-90 <= glat <= 90 and -180 <= glon <= 180):
+            raise ValueError
+        st.session_state.place = {"name": (qp.get("gn") or "My location"),
+                                  "label": (qp.get("gn") or "My location"),
+                                  "lat": round(glat, 4), "lon": round(glon, 4), "timezone": "auto"}
+        return True
+    except ValueError:
+        return False
+    finally:
+        st.session_state["geo_done"] = True
+        for k in ("geo", "gn"):
+            if k in st.query_params:
+                del st.query_params[k]
+
+if st.session_state.place["name"] == DEFAULT_PLACE["name"] and not st.session_state.get("geo_done"):
+    if _apply_geo_params():
+        st.rerun()  # reload the page fully on the detected place
+    elif not st.session_state.get("geo_tried"):
+        st.session_state["geo_tried"] = True
+        components.html((Path(__file__).parent / "components" / "geo" / "index.html").read_text(encoding="utf-8"),
+                        height=0, scrolling=False)
 
 # ================================================================== top bar
 def _do_search() -> None:

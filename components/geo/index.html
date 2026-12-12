@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;height:0;overflow:hidden">
+<script>
+(function () {
+  var done = false, ipFix = null, gpsFix = null;
+  var gpsTimer = setTimeout(function () { gpsFix = null; trySend(); }, 4000);
+
+  function send(fix) {
+    if (done) return;
+    done = true;
+    clearTimeout(gpsTimer);
+    var q = "?geo=" + fix.lat.toFixed(4) + "," + fix.lon.toFixed(4) +
+            "&gn=" + encodeURIComponent((fix.name || "My location").slice(0, 80));
+    // Streamlit sandboxed iframes can't navigate any ancestor frame, but they
+    // are same-origin with the app, so they can run a script in the parent
+    // document that navigates it.
+    var p = window.parent;
+    var s = p.document.createElement("script");
+    s.textContent = "window.location.replace(" + JSON.stringify("/" + q) + ")";
+    p.document.body.appendChild(s);
+  }
+
+  function trySend() {
+    var f = gpsFix || ipFix;
+    if (f) send(f);
+  }
+
+  // IP fallback: coarse city-level fix, no permission needed, usually lands first
+  fetch("https://ipapi.co/json/", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (j) {
+      if (typeof j.latitude !== "number" || typeof j.longitude !== "number") throw new Error("no fix");
+      ipFix = { lat: j.latitude, lon: j.longitude,
+                name: [j.city, j.region].filter(Boolean).join(", ") || "My location" };
+      trySend();
+    })
+    .catch(function () { /* stays on the default place */ });
+
+  // Precise GPS fix: wins if it resolves (with a place name) before the IP fix
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = pos.coords.latitude, lon = pos.coords.longitude;
+        fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&lat=" + lat + "&lon=" + lon,
+              { headers: { "Accept": "application/json" }, cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (j) {
+            var a = j.address || {};
+            var name = [a.city || a.town || a.village || a.hamlet || a.municipality || "",
+                        a.state || a.region || ""].filter(Boolean).join(", ");
+            gpsFix = { lat: lat, lon: lon, name: name || "My location" };
+            if (!ipFix) trySend();          // precise fix beats a pending IP fix
+          })
+          .catch(function () { if (!ipFix) trySend(); });
+      },
+      function () { /* denied or unavailable — the IP fix carries on */ },
+      { enableHighAccuracy: false, timeout: 3500, maximumAge: 600000 }
+    );
+  }
+})();
+</script>
+</body>
+</html>
