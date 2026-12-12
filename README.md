@@ -1,13 +1,13 @@
 # WINDLINE — Weather Made Clear
 
-A nationwide US weather platform built on Python + Streamlit. Eight switchable
-themes, a beginner-friendly Precipitation Lab, a clean animated radar with real
-frame timestamps, an SQLite forecast archive, per-model comparisons (HRRR, GFS,
-ECMWF, NBM), and National Weather Service alerts — all keyless.
+A nationwide US weather platform built on Python + Streamlit. Two clean themes
+(Black & White), a beginner-friendly Precipitation Lab, a clean animated radar
+with real frame timestamps, an SQLite forecast archive, per-model comparisons
+(HRRR, GFS, ECMWF, NBM), and National Weather Service alerts — all keyless.
 
 ## Pages
 
-Navigation is grouped in the sidebar: **Forecast** (Today · Hourly · 10 Day), **In depth** (Rain · Wind · Models), **Radar & maps** (Radar) and **More** (History · About).
+Navigation is a single pill row in the top bar: **Today · Hourly · 10 Day · Rain · Wind · Models · Radar · History · About**, next to the location search, ↻ Refresh and ⚙ Settings — no sidebar, more room for content.
 
 | Page | What it does |
 |---|---|
@@ -23,9 +23,9 @@ Navigation is grouped in the sidebar: **Forecast** (Today · Hourly · 10 Day), 
 
 ## Themes & settings
 
-Open **⚙ Settings** at the bottom of the sidebar to personalize WINDLINE:
+Open **⚙ Settings** in the top bar to personalize WINDLINE:
 
-- **Theme** — Midnight, Aurora, Violet, Ember, Jade, Slate (dark) and Daylight, Rose (light). Charts, tables and controls all follow the theme.
+- **Theme** — **Black** (dark) or **White** (light). Charts, tables and controls all follow the theme.
 - **Radar intensity** — how strongly radar returns paint the map (20–100 %).
 - **Radar animation speed** — Slow / Normal / Fast for the frame loop.
 
@@ -54,7 +54,6 @@ python -m streamlit run app.py
 - Radar frames: [RainViewer public API](https://www.rainviewer.com/radar-history) — aggregated from national weather services, keyless and watermark-free
 - Basemap: Esri World Dark Gray tiles (keyless)
 
-- Alerts: [National Weather Service API](https://www.weather.gov/documentation/services-web-api)
 ## Units
 
 Fahrenheit (°F), miles per hour (mph), inches (in). Every wind value carries an
@@ -77,7 +76,7 @@ amounts (`QPF in`).
 ## Project files
 
 ```
-app.py                      Streamlit application (nine grouped pages)
+app.py                      Streamlit application (nine pages, top-bar navigation)
 windline/                   Package: theme, data, archive, process, charts
 data/windline_archive.sqlite  Local archive (created/migrated automatically)
 requirements.txt            Dependencies

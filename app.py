@@ -1,8 +1,9 @@
 """WINDLINE — nationwide US weather platform.
 
-Sidebar pages, grouped like a consumer weather site:
-Forecast (Today · Hourly · 10 Day) · In depth (Rain · Wind · Models) ·
-Radar & maps (Radar) · More (History · About).
+Top-bar navigation like a consumer weather site: brand, location search and
+settings live in the header; the nine pages (Today · Hourly · 10 Day · Rain ·
+Wind · Models · Radar · History · About) are one row of pills beneath it.
+Two themes: Black and White.
 
 Forecast source: Open-Meteo (°F, mph, in). Alerts: National Weather Service.
 Radar: RainViewer public frames (keyless, cleaned) with an IEM NEXRAD fallback.
@@ -22,7 +23,7 @@ from windline import archive, charts, data, process
 from windline import theme as ui
 
 st.set_page_config(page_title="WINDLINE — Weather",
-                   page_icon=str(ui.FAVICON), layout="wide", initial_sidebar_state="auto")
+                   page_icon=str(ui.FAVICON), layout="wide", initial_sidebar_state="collapsed")
 
 # ------------------------------------------------------------------ settings
 SETTINGS = ui.load_settings()
@@ -47,88 +48,97 @@ if "place" not in st.session_state:
 if "page" not in st.session_state:
     st.session_state.page = "Today"
 
-# ================================================================== sidebar
-with st.sidebar:
+# ================================================================== top bar
+def _do_search() -> None:
+    """text_input on_change: resolve the typed query into the active place."""
+    q = (st.session_state.get("loc_q") or "").strip()
+    if not q:
+        return
+    cands, err = data.resolve_location(q)
+    if err:
+        st.session_state.search_error = err
+    elif cands:
+        if len(cands) == 1:
+            st.session_state.place = cands[0]
+            st.session_state.candidates = None
+            data.fetch_forecast.clear()
+            st.rerun()
+        else:
+            st.session_state.candidates = cands
+            st.session_state.search_error = None
+    else:
+        st.session_state.search_error = "No matches found."
+
+if st.session_state.page not in PAGES:
+    st.session_state.page = _PAGE_ALIASES.get(st.session_state.page, "Today")
+place = st.session_state.place
+
+hdr = st.columns([195, 660, 205, 105, 125], vertical_alignment="center")
+with hdr[0]:
     st.markdown(
-        "<div class='wl-brand'><div class='wl-mark'>"
+        "<div class='wl-brand wl-brandbox'><div class='wl-mark'>"
         "<svg width='21' height='21' viewBox='0 0 24 24' fill='none' stroke='currentColor' "
         "stroke-width='2' stroke-linecap='round'>"
         "<path d='M5 7.5h8'/><circle cx='16' cy='7.5' r='1.6' fill='currentColor' stroke='none'/>"
         "<path d='M5 12h13.5'/><path d='M5 16.5h9.5'/></svg></div><div>"
         "<div class='wl-name'>WINDLINE</div><div class='wl-tag'>WEATHER MADE CLEAR</div>"
         "</div></div>", unsafe_allow_html=True)
-
-    ui.eyebrow("Location control")
-    with st.form("location_search", clear_on_submit=False, border=False):
-        query = st.text_input("Location", placeholder="City, state · ZIP · lat, lon", label_visibility="collapsed")
-        search = st.form_submit_button("⌕  Find location")
-    if search:
-        cands, err = data.resolve_location(query)
-        if err:
-            st.error(err)
-        elif len(cands) == 1:
-            st.session_state.place = cands[0]
-            st.session_state.candidates = None
-            data.fetch_forecast.clear()
+with hdr[1]:
+    if "nav_ready" not in st.session_state:  # first run only — never override a click
+        st.session_state["nav"] = st.session_state.page
+        st.session_state.nav_ready = True
+    sel = st.pills("Navigation", PAGES, key="nav", label_visibility="collapsed")
+    if sel:
+        st.session_state.page = sel[0] if isinstance(sel, (list, tuple)) else sel
+with hdr[2]:
+    st.text_input("Location", key="loc_q", placeholder="City, state · ZIP · lat, lon",
+                  on_change=_do_search, label_visibility="collapsed")
+with hdr[3]:
+    if st.button("↻ Refresh", help="Clear cached forecasts and refetch for the active area"):
+        data.fetch_forecast.clear()
+        for m in ("gfs_hrrr", "gfs_global", "ecmwf_ifs025", "ncep_nbm_conus"):
+            data.fetch_model_forecast.clear(place["lat"], place["lon"], place["timezone"], m)
+        st.rerun()
+with hdr[4]:
+    with st.popover("⚙ Settings", use_container_width=True):
+        new_theme = st.segmented_control("Theme", list(ui.THEMES), default=SETTINGS["theme"])
+        new_op = st.slider("Radar intensity", 20, 100, SETTINGS["radar_opacity"], 5,
+                           help="Radar layer opacity on the map")
+        new_speed = st.selectbox("Radar animation speed", ["Slow", "Normal", "Fast"],
+                                 index=["Slow", "Normal", "Fast"].index(SETTINGS["radar_speed"]))
+        if (new_theme and new_theme != SETTINGS["theme"]) or new_op != SETTINGS["radar_opacity"] \
+                or new_speed != SETTINGS["radar_speed"]:
+            SETTINGS.update({"theme": new_theme or SETTINGS["theme"],
+                             "radar_opacity": new_op, "radar_speed": new_speed})
+            ui.save_settings(SETTINGS)
             st.rerun()
-        elif cands:
-            st.session_state.candidates = cands
-    cands = st.session_state.get("candidates") or []
-    if cands:
-        labels = [c["name"] for c in cands]
-        pick = st.selectbox(f"{len(cands)} matches — pick one", labels, key="candidate_pick", label_visibility="visible")
+
+# slim status row: where you're looking at + live indicator
+srow = st.columns([1, 130])
+with srow[0]:
+    st.markdown("<div class='wl-topbar' style='margin:0 0 10px'>"
+                f"<span class='wl-pill'><span class='dot'></span>{ui.esc(place['name'])} · {place['lat']:.3f}, {place['lon']:.3f}</span>"
+                "</div>", unsafe_allow_html=True)
+with srow[1]:
+    st.markdown("<div class='wl-topbar' style='margin:0 0 10px;justify-content:flex-end'>"
+                "<span class='wl-pill'><span class='dot'></span>Live data</span>"
+                "</div>", unsafe_allow_html=True)
+
+_search_error = st.session_state.get("search_error")
+if _search_error:
+    st.markdown(f"<div class='wl-note' style='margin-bottom:8px'>{ui.esc(_search_error)}</div>", unsafe_allow_html=True)
+cands = st.session_state.get("candidates") or []
+if cands:
+    labels = [c["name"] for c in cands]
+    crow = st.columns([1, 220])
+    with crow[0]:
+        pick = st.selectbox(f"{len(cands)} matches — pick one", labels, key="candidate_pick")
+    with crow[1]:
         if st.button("Use this location", key="use_candidate"):
             st.session_state.place = cands[labels.index(pick)]
             st.session_state.candidates = None
             data.fetch_forecast.clear()
             st.rerun()
-
-    place = st.session_state.place
-    st.markdown(
-        f"<div class='wl-card' style='margin:10px 0 8px'><div class='lab'>Active area</div>"
-        f"<div style='font:800 .92rem Sora;margin-top:6px;line-height:1.3'>{ui.esc(place['name'])}</div>"
-        f"<div class='sub'>{place['lat']:.3f}, {place['lon']:.3f}</div></div>",
-        unsafe_allow_html=True)
-    if st.button("↻  Refresh forecast"):
-        data.fetch_forecast.clear()
-        for m in ("gfs_hrrr", "gfs_global", "ecmwf_ifs025", "ncep_nbm_conus"):
-            data.fetch_model_forecast.clear(place["lat"], place["lon"], place["timezone"], m)
-        st.rerun()
-
-    # -------- grouped navigation (single source of truth: st.session_state.page) --------
-    if st.session_state.page not in PAGES:
-        st.session_state.page = _PAGE_ALIASES.get(st.session_state.page, "Today")
-    for _g, _items in NAV_GROUPS:  # a radio whose value changed since last run was clicked
-        _key = f"nav_{_g}"
-        if st.session_state.get(_key) != st.session_state.get(f"{_key}_last"):
-            st.session_state.page = st.session_state.get(_key) or st.session_state.page
-    for _g, _items in NAV_GROUPS:  # realign every radio with the active page
-        _key = f"nav_{_g}"
-        st.session_state[_key] = st.session_state.page if st.session_state.page in _items else None
-        st.session_state[f"{_key}_last"] = st.session_state[_key]
-    for _g, _items in NAV_GROUPS:
-        st.markdown(ui.eyebrow(_g), unsafe_allow_html=True)
-        st.radio(_g, _items, key=f"nav_{_g}", index=None, label_visibility="collapsed")
-
-    # ---------------- settings ----------------
-    with st.expander("⚙ Settings"):
-        new_theme = st.selectbox("Theme", list(ui.THEMES), index=list(ui.THEMES).index(SETTINGS["theme"]),
-                                 format_func=lambda t: f"{t}", label_visibility="visible")
-        new_op = st.slider("Radar intensity", 20, 100, SETTINGS["radar_opacity"], 5,
-                           help="Radar layer opacity on the map")
-        new_speed = st.selectbox("Radar animation speed", ["Slow", "Normal", "Fast"],
-                                 index=["Slow", "Normal", "Fast"].index(SETTINGS["radar_speed"]))
-        if (new_theme != SETTINGS["theme"] or new_op != SETTINGS["radar_opacity"]
-                or new_speed != SETTINGS["radar_speed"]):
-            SETTINGS.update({"theme": new_theme, "radar_opacity": new_op, "radar_speed": new_speed})
-            ui.save_settings(SETTINGS)
-            st.rerun()
-
-    st.markdown(
-        "<div style='margin-top:12px'><span class='wl-pill'><span class='dot'></span>Live data</span></div>"
-        "<div style='color:var(--dim);font-size:.62rem;line-height:1.5;margin-top:8px'>"
-        "Forecast guidance only — follow the National Weather "
-        "Service for official warnings.</div>", unsafe_allow_html=True)
 
 place = st.session_state.place
 
@@ -142,11 +152,6 @@ def _load(place_key: tuple, lat: float, lon: float, tz: str) -> dict:
 def _alerts(lat: float, lon: float) -> dict:
     return data.fetch_alerts(lat, lon)
 
-
-st.markdown("<div class='wl-topbar' style='margin-bottom:6px'>"
-            f"<span class='wl-pill'><span class='dot cold'></span>{ui.esc(place['label'])}</span>"
-            "</div>",
-            unsafe_allow_html=True)
 
 try:
     raw = _load((place["lat"], place["lon"]), place["lat"], place["lon"], place["timezone"])

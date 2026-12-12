@@ -12,193 +12,61 @@ FAVICON = Path(__file__).resolve().parent.parent / "assets" / "favicon.png"
 # Every theme drives both the CSS (via CSS custom properties) and the Plotly
 # charts (via the `chart` palette), so switching themes restyles everything.
 THEMES: dict[str, dict] = {
-    "Midnight": {
-        "swatch": "#45d6e8",
+    "Black": {
+        "swatch": "#0a0c10",
         "vars": {
-            "--bg": "#05070d",
-            "--bg1": "rgba(69,214,232,.07)", "--bg2": "rgba(124,181,255,.05)",
-            "--panel": "#0b1220", "--panel2": "#0f1829", "--panel3": "#132033",
-            "--line": "#1c2a3e", "--line2": "#27394f",
-            "--text": "#edf2f9", "--muted": "#8fa2b7", "--dim": "#66798e",
-            "--accent": "#45d6e8", "--accent-soft": "rgba(69,214,232,.14)",
-            "--accent2": "#2a7fd4", "--warn": "#ffb454", "--blue": "#7cb5ff",
-            "--violet": "#a78bfa", "--snow": "#cfe4ff", "--green": "#5ce5a0",
-            "--red": "#ff5d6e", "--hoverrow": "rgba(69,214,232,.06)",
+            "--bg": "#070809",
+            "--bg1": "rgba(120,130,145,.06)", "--bg2": "rgba(90,100,115,.05)",
+            "--panel": "#0e1013", "--panel2": "#131519", "--panel3": "#181b21",
+            "--line": "#22252c", "--line2": "#2e323b",
+            "--text": "#f2f4f8", "--muted": "#9aa3b2", "--dim": "#6b7482",
+            "--cyan": "#45d6e8", "--cyan-soft": "rgba(69,214,232,.14)",
+            "--accent": "#e8ecf3", "--accent-soft": "rgba(232,236,243,.10)",
+            "--accent2": "#8f9aa8", "--accent-contrast": "#0a0c10", "--warn": "#ffb454",
+            "--blue": "#7cb5ff", "--violet": "#a78bfa", "--snow": "#cfe4ff",
+            "--green": "#5ce5a0", "--red": "#ff5d6e", "--hoverrow": "rgba(232,236,243,.05)",
         },
         "chart": {
             "template": "plotly_dark",
-            "text": "#c7d5e3", "grid": "#22334a", "accent": "#45d6e8",
+            "text": "#c9cfd8", "grid": "#24272e", "accent": "#45d6e8",
             "amber": "#ffb454", "violet": "#a78bfa", "blue": "#7cb5ff",
             "green": "#5ce5a0", "red": "#ff5d6e", "snow": "#cfe4ff", "pop": "#a5f3d0",
             "paper": "rgba(0,0,0,0)",
         },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(69,214,232,.16),transparent 65%),"
-                 "linear-gradient(120deg,#0d1926 0%,#12233a 52%,#0f1f30 100%)"),
+        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(232,236,243,.09),transparent 65%),"
+                 "linear-gradient(120deg,#111318 0%,#181b22 52%,#13151a 100%)"),
     },
-    "Aurora": {
-        "swatch": "#43e5a0",
+    "White": {
+        "swatch": "#f4f6f9",
         "vars": {
-            "--bg": "#040a08",
-            "--bg1": "rgba(67,229,160,.07)", "--bg2": "rgba(69,214,232,.05)",
-            "--panel": "#0a1613", "--panel2": "#0e1d18", "--panel3": "#12241e",
-            "--line": "#1b352c", "--line2": "#27493c",
-            "--text": "#ecf6f1", "--muted": "#8fb3a6", "--dim": "#64857a",
-            "--accent": "#43e5a0", "--accent-soft": "rgba(67,229,160,.13)",
-            "--accent2": "#1f9d6c", "--warn": "#ffc857", "--blue": "#7cd7ff",
-            "--violet": "#9fe8c8", "--snow": "#d2f0e4", "--green": "#43e5a0",
-            "--red": "#ff6d7e", "--hoverrow": "rgba(67,229,160,.06)",
-        },
-        "chart": {
-            "template": "plotly_dark",
-            "text": "#c3d9d0", "grid": "#1e3a30", "accent": "#43e5a0",
-            "amber": "#ffc857", "violet": "#9fe8c8", "blue": "#7cd7ff",
-            "green": "#43e5a0", "red": "#ff6d7e", "snow": "#d2f0e4", "pop": "#a5f3d0",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(67,229,160,.15),transparent 65%),"
-                 "linear-gradient(120deg,#0b1a14 0%,#10302a 52%,#0d2620 100%)"),
-    },
-    "Violet": {
-        "swatch": "#b18cff",
-        "vars": {
-            "--bg": "#080611",
-            "--bg1": "rgba(177,140,255,.08)", "--bg2": "rgba(69,214,232,.04)",
-            "--panel": "#120e20", "--panel2": "#181228", "--panel3": "#1e1733",
-            "--line": "#2b2340", "--line2": "#3a2f55",
-            "--text": "#f0ecf9", "--muted": "#a89ec2", "--dim": "#7d7299",
-            "--accent": "#b18cff", "--accent-soft": "rgba(177,140,255,.14)",
-            "--accent2": "#7c5cd4", "--warn": "#ffb454", "--blue": "#8fb8ff",
-            "--violet": "#b18cff", "--snow": "#e2dbff", "--green": "#6fe3b2",
-            "--red": "#ff6d8b", "--hoverrow": "rgba(177,140,255,.07)",
-        },
-        "chart": {
-            "template": "plotly_dark",
-            "text": "#cfc7e3", "grid": "#2e2545", "accent": "#b18cff",
-            "amber": "#ffb454", "violet": "#b18cff", "blue": "#8fb8ff",
-            "green": "#6fe3b2", "red": "#ff6d8b", "snow": "#e2dbff", "pop": "#b5f0d8",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(177,140,255,.18),transparent 65%),"
-                 "linear-gradient(120deg,#130e22 0%,#221a3d 52%,#1a1430 100%)"),
-    },
-    "Daylight": {
-        "swatch": "#0d7fd4",
-        "vars": {
-            "--bg": "#f2f6fb",
-            "--bg1": "rgba(13,127,212,.05)", "--bg2": "rgba(120,150,190,.06)",
-            "--panel": "#ffffff", "--panel2": "#f6f9fd", "--panel3": "#eef3f9",
-            "--line": "#d8e2ec", "--line2": "#c3d2e2",
-            "--text": "#172534", "--muted": "#5c7085", "--dim": "#8496a8",
-            "--accent": "#0d7fd4", "--accent-soft": "rgba(13,127,212,.10)",
-            "--accent2": "#0a5f9e", "--warn": "#c77800", "--blue": "#3a7bd5",
-            "--violet": "#7a52c8", "--snow": "#7fa8d9", "--green": "#14915e",
-            "--red": "#d63c52", "--hoverrow": "rgba(13,127,212,.05)",
+            "--bg": "#f4f6f9",
+            "--bg1": "rgba(20,30,45,.04)", "--bg2": "rgba(60,80,110,.04)",
+            "--panel": "#ffffff", "--panel2": "#f8fafc", "--panel3": "#eef1f5",
+            "--line": "#e2e7ee", "--line2": "#cdd5e0",
+            "--text": "#0f141a", "--muted": "#5a6675", "--dim": "#8a95a3",
+            "--cyan": "#0aa8c0", "--cyan-soft": "rgba(10,168,192,.10)",
+            "--accent": "#0f141a", "--accent-soft": "rgba(15,20,26,.07)",
+            "--accent2": "#0d7fd4", "--accent-contrast": "#ffffff", "--warn": "#b96a00",
+            "--blue": "#0d7fd4", "--violet": "#6d4fc4", "--snow": "#5b84b8",
+            "--green": "#0d8a56", "--red": "#d33348", "--hoverrow": "rgba(15,20,26,.04)",
         },
         "chart": {
             "template": "plotly_white",
-            "text": "#3d4f61", "grid": "#dde6ef", "accent": "#0d7fd4",
-            "amber": "#c77800", "violet": "#7a52c8", "blue": "#3a7bd5",
-            "green": "#14915e", "red": "#d63c52", "snow": "#7fa8d9", "pop": "#12966d",
+            "text": "#415061", "grid": "#e3e9f0", "accent": "#0d7fd4",
+            "amber": "#d98a1a", "violet": "#6d4fc4", "blue": "#0d7fd4",
+            "green": "#0d8a56", "red": "#d33348", "snow": "#5b84b8", "pop": "#0d9a6c",
             "paper": "rgba(0,0,0,0)",
         },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(13,127,212,.10),transparent 65%),"
-                 "linear-gradient(120deg,#e8f1f9 0%,#dcebfa 52%,#e4eef9 100%)"),
-    },
-    "Ember": {
-        "swatch": "#ff8a4d",
-        "vars": {
-            "--bg": "#0d0705",
-            "--bg1": "rgba(255,138,77,.07)", "--bg2": "rgba(255,180,84,.05)",
-            "--panel": "#1a0f0a", "--panel2": "#221410", "--panel3": "#2b1a14",
-            "--line": "#3d2a1e", "--line2": "#523a2a",
-            "--text": "#f9efe7", "--muted": "#c2a493", "--dim": "#96786a",
-            "--accent": "#ff8a4d", "--accent-soft": "rgba(255,138,77,.14)",
-            "--accent2": "#d4601f", "--warn": "#ffc857", "--blue": "#8fb8ff",
-            "--violet": "#d8a1ff", "--snow": "#ffe4d1", "--green": "#6fe3b2",
-            "--red": "#ff5d6e", "--hoverrow": "rgba(255,138,77,.06)",
-        },
-        "chart": {
-            "template": "plotly_dark",
-            "text": "#e3d2c6", "grid": "#38261c", "accent": "#ff8a4d",
-            "amber": "#ffc857", "violet": "#d8a1ff", "blue": "#8fb8ff",
-            "green": "#6fe3b2", "red": "#ff5d6e", "snow": "#ffe4d1", "pop": "#ffd9a8",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(255,138,77,.16),transparent 65%),"
-                 "linear-gradient(120deg,#1e110b 0%,#2d1a10 52%,#241309 100%)"),
-    },
-    "Jade": {
-        "swatch": "#2dd4a7",
-        "vars": {
-            "--bg": "#050b0d",
-            "--bg1": "rgba(45,212,167,.07)", "--bg2": "rgba(124,215,255,.04)",
-            "--panel": "#0a161a", "--panel2": "#0e1d22", "--panel3": "#12242a",
-            "--line": "#1c343c", "--line2": "#28454e",
-            "--text": "#ebf5f4", "--muted": "#8fb1b6", "--dim": "#64878d",
-            "--accent": "#2dd4a7", "--accent-soft": "rgba(45,212,167,.13)",
-            "--accent2": "#169a78", "--warn": "#ffc857", "--blue": "#7cd7ff",
-            "--violet": "#b8a1e8", "--snow": "#d2f0ec", "--green": "#43e57e",
-            "--red": "#ff6d7e", "--hoverrow": "rgba(45,212,167,.06)",
-        },
-        "chart": {
-            "template": "plotly_dark",
-            "text": "#c6dbd8", "grid": "#1e3740", "accent": "#2dd4a7",
-            "amber": "#ffc857", "violet": "#b8a1e8", "blue": "#7cd7ff",
-            "green": "#43e57e", "red": "#ff6d7e", "snow": "#d2f0ec", "pop": "#a5f3d0",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(45,212,167,.15),transparent 65%),"
-                 "linear-gradient(120deg,#0c1c1a 0%,#122e2e 52%,#0e2626 100%)"),
-    },
-    "Slate": {
-        "swatch": "#9db4cc",
-        "vars": {
-            "--bg": "#0a0d11",
-            "--bg1": "rgba(157,180,204,.06)", "--bg2": "rgba(157,180,204,.04)",
-            "--panel": "#12161c", "--panel2": "#171c24", "--panel3": "#1d242e",
-            "--line": "#2a333f", "--line2": "#394654",
-            "--text": "#eef1f5", "--muted": "#9aa8b6", "--dim": "#6d7c8b",
-            "--accent": "#9db4cc", "--accent-soft": "rgba(157,180,204,.12)",
-            "--accent2": "#64809c", "--warn": "#e0b45c", "--blue": "#9db4ff",
-            "--violet": "#c0a8e0", "--snow": "#dde4ec", "--green": "#7fd6a8",
-            "--red": "#e86e7e", "--hoverrow": "rgba(157,180,204,.05)",
-        },
-        "chart": {
-            "template": "plotly_dark",
-            "text": "#d2dae2", "grid": "#2c3540", "accent": "#9db4cc",
-            "amber": "#e0b45c", "violet": "#c0a8e0", "blue": "#9db4ff",
-            "green": "#7fd6a8", "red": "#e86e7e", "snow": "#dde4ec", "pop": "#b8e6c8",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(157,180,204,.12),transparent 65%),"
-                 "linear-gradient(120deg,#151a21 0%,#1d2530 52%,#171e27 100%)"),
-    },
-    "Rose": {
-        "swatch": "#c2607e",
-        "vars": {
-            "--bg": "#faf5f6",
-            "--bg1": "rgba(194,96,126,.05)", "--bg2": "rgba(120,150,190,.05)",
-            "--panel": "#ffffff", "--panel2": "#fbf7f8", "--panel3": "#f5eef0",
-            "--line": "#ecdbe1", "--line2": "#dcc7cf",
-            "--text": "#33222a", "--muted": "#7d6470", "--dim": "#a48d97",
-            "--accent": "#c2607e", "--accent-soft": "rgba(194,96,126,.10)",
-            "--accent2": "#963f5c", "--warn": "#b07818", "--blue": "#4a6fb8",
-            "--violet": "#7a52c8", "--snow": "#d9b8c8", "--green": "#1e9464",
-            "--red": "#c23550", "--hoverrow": "rgba(194,96,126,.05)",
-        },
-        "chart": {
-            "template": "plotly_white",
-            "text": "#5c4650", "grid": "#eddfd5", "accent": "#c2607e",
-            "amber": "#b07818", "violet": "#7a52c8", "blue": "#4a6fb8",
-            "green": "#1e9464", "red": "#c23550", "snow": "#d9b8c8", "pop": "#1e9464",
-            "paper": "rgba(0,0,0,0)",
-        },
-        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(194,96,126,.10),transparent 65%),"
-                 "linear-gradient(120deg,#f9edf2 0%,#f5e6ec 52%,#f2eaef 100%)"),
+        "hero": ("radial-gradient(620px 260px at 88% -30%,rgba(15,20,26,.06),transparent 65%),"
+                 "linear-gradient(120deg,#ffffff 0%,#f4f7fb 52%,#eef2f8 100%)"),
     },
 }
 
-DEFAULT_SETTINGS = {"theme": "Midnight", "radar_opacity": 70, "radar_speed": "Normal"}
+DEFAULT_SETTINGS = {"theme": "Black", "radar_opacity": 70, "radar_speed": "Normal"}
+
+# themes that existed before the Black/White simplification
+_LEGACY_THEMES = {"Midnight": "Black", "Aurora": "Black", "Violet": "Black", "Ember": "Black",
+                  "Jade": "Black", "Slate": "Black", "Daylight": "White", "Rose": "White"}
 
 
 def load_settings() -> dict:
@@ -207,6 +75,7 @@ def load_settings() -> dict:
         s.update(json.loads(SETTINGS_PATH.read_text()))
     except (OSError, ValueError):
         pass
+    s["theme"] = _LEGACY_THEMES.get(s.get("theme"), s.get("theme"))
     if s.get("theme") not in THEMES:
         s["theme"] = DEFAULT_SETTINGS["theme"]
     return s
@@ -238,41 +107,65 @@ html,body,[class*="css"]{font-family:'Inter',sans-serif!important;color:var(--te
 [data-testid="stHeader"]{background:transparent}
 #MainMenu,footer{visibility:hidden}
 [data-testid="stDecoration"],[data-testid="stStatusWidget"],[data-testid="stBaseButton-header"]{display:none}
-[data-testid="stToolbar"]{background:transparent}
-/* the chevron that re-opens the sidebar after it is collapsed — vital on mobile */
-[data-testid="stExpandSidebarButton"]{position:fixed!important;top:.55rem!important;left:.55rem!important;z-index:1000!important;
-  background:var(--panel)!important;border:1px solid var(--line2)!important;border-radius:12px!important;
-  color:var(--text)!important;opacity:1!important;width:40px!important;height:40px!important}
-h1,h2,h3,h4{font-family:'Sora',sans-serif!important;letter-spacing:-.03em;color:var(--text)!important}
-h1{font-size:1.9rem!important;font-weight:800!important}
-p,.stMarkdown{color:var(--text)}
-hr{border-color:var(--line)!important}
-a{color:var(--accent)!important}
-
+[data-testid="stToolbar"]{background:transparent;pointer-events:none}
+[data-testid="stToolbar"] button{pointer-events:auto}
 /* ---------- layout ---------- */
 .block-container{max-width:1420px;padding:1.1rem 2rem 2.8rem}
 div[data-testid="column"]{min-width:0}
 
-/* ---------- sidebar ---------- */
-[data-testid="stSidebar"]{background:var(--bg);border-right:1px solid var(--line);min-width:264px;max-width:264px}
-[data-testid="stSidebar"]>div{padding:.9rem .9rem 1rem}
-[data-testid="stSidebar"] [data-testid="stForm"]{margin-bottom:.1rem}
-[data-testid="stSidebar"] .stTextInput input{background:var(--panel2)!important;border:1px solid var(--line2)!important;color:var(--text)!important;border-radius:10px!important;padding:9px 12px!important;font-size:.9rem!important}
-[data-testid="stSidebar"] .stTextInput input::placeholder{color:var(--dim)}
-[data-testid="stSidebar"] .stButton>button{width:100%;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;font-size:.87rem;padding:8px 12px}
-[data-testid="stSidebar"] .stButton>button:hover{border-color:var(--accent);color:var(--accent)}
-/* nav: grouped, weather.com-style — filled pill for the active page.
-   group headers come from our own eyebrow markdown; hide the radio's own label */
-[data-testid="stSidebar"] .stRadio [data-testid="stWidgetLabel"]{display:none}
-[data-testid="stSidebar"] .stRadio [role="radiogroup"]{gap:2px!important}
-[data-testid="stSidebar"] .stRadio label{display:flex;align-items:center;gap:9px;background:transparent;border:1px solid transparent;border-radius:10px;padding:8.5px 12px;margin:0!important;font-size:.92rem;font-weight:500;color:var(--muted);line-height:1.25;min-height:0!important;transition:background .12s,color .12s}
-[data-testid="stSidebar"] .stRadio label:hover{background:var(--panel2);color:var(--text)}
-[data-testid="stSidebar"] .stRadio label:has(input:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-[data-testid="stSidebar"] .stRadio label p{font-size:.92rem!important;margin:0!important}
-[data-testid="stSidebar"] .stRadio label input[type="radio"]{appearance:none;-webkit-appearance:none;width:8px;height:8px;border:none;border-radius:50%;background:var(--dim);margin:0;flex:none;cursor:pointer;opacity:.5}
-[data-testid="stSidebar"] .stRadio label input[type="radio"]:checked{background:var(--accent);opacity:1;box-shadow:0 0 8px var(--accent-soft)}
-[data-testid="stFormSubmitButton"]>button{width:100%;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#04121c;font-weight:700;font-size:.87rem;padding:9px 12px}
-[data-testid="stFormSubmitButton"]>button:hover{filter:brightness(1.1)}
+/* ---------- no sidebar - everything lives in the top bar ---------- */
+[data-testid="stSidebar"]{display:none!important}
+
+/* header row: brand / search / actions (the only text input + pill buttons in the app) */
+.stTextInput{min-width:200px}
+.stTextInput input{background:var(--panel)!important;border:1px solid var(--line2)!important;
+  color:var(--text)!important;border-radius:99px!important;padding:9px 16px!important;font-size:.88rem!important;
+  width:100%;transition:border-color .15s, box-shadow .15s}
+.stTextInput input:focus{border-color:var(--accent2)!important;box-shadow:0 0 0 3px var(--accent-soft)!important;outline:none!important}
+.stTextInput input::placeholder{color:var(--dim)}
+.stTextInput label{display:none}
+[data-testid="stBaseButton-secondary"],.stButton>button{border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);
+  font-weight:600;font-size:.85rem;padding:8px 15px;transition:border-color .15s,color .15s,transform .15s}
+[data-testid="stBaseButton-secondary"]:hover,.stButton>button:hover{border-color:var(--accent2);color:var(--text);transform:translateY(-1px)}
+[data-testid="stPopoverButton"]{border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);
+  font-size:1rem;padding:7px 14px;transition:border-color .15s,color .15s,transform .15s}
+[data-testid="stPopoverButton"]:hover{border-color:var(--accent2);color:var(--text);transform:translateY(-1px)}
+[data-testid="stPopoverBody"]{background:var(--panel)!important;border:1px solid var(--line)!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
+[data-testid="stPopoverBody"] [data-testid="stWidgetLabel"] p,
+[data-testid="stPopoverBody"] .stMarkdown p{color:var(--text)!important}
+
+/* nav pills - single horizontal row like a weather-site top nav */
+[role="radiogroup"]>div{gap:8px}
+[role="radiogroup"] [data-testid="stPillsItem"] button,
+[role="radiogroup"] button{border-radius:99px!important;border:1px solid var(--line2)!important;
+  background:var(--panel)!important;color:var(--muted)!important;font:600 .87rem 'Inter',sans-serif!important;
+  padding:7px 17px!important;transition:all .15s ease}
+[role="radiogroup"] [data-testid="stPillsItem"] button:hover,
+[role="radiogroup"] button:hover{border-color:var(--accent2)!important;color:var(--text)!important;transform:translateY(-1px)}
+[role="radiogroup"] [data-testid="stPillsItem"] button[aria-pressed="true"],
+[role="radiogroup"] [data-testid="stPillsItem"] button[aria-checked="true"],
+[role="radiogroup"] button[aria-pressed="true"],
+[role="radiogroup"] button[aria-checked="true"],
+[role="radiogroup"] [data-testid="stPillsItem"] button[data-checked="true"],
+[role="radiogroup"] button[data-checked="true"]{background:var(--accent)!important;color:var(--accent-contrast,#0a0c10)!important;
+  border-color:var(--accent)!important;font-weight:700!important}
+
+/* polish: soft entrance, lift on hover, smooth theme cross-fade */
+@keyframes wl-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.block-container{animation:wl-rise .35s ease both}
+.wl-card,.wl-kpi,.wl-modelrow,.wl-tablewrap{transition:border-color .2s ease, transform .2s ease, box-shadow .2s ease}
+.wl-card:hover,.wl-kpi:hover,.wl-modelrow:hover{border-color:var(--line2);transform:translateY(-2px);
+  box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.wl-hc{transition:border-color .15s ease, transform .15s ease}
+.wl-hc:hover{transform:translateY(-3px)}
+.wl-hero{transition:background .3s ease}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+*::-webkit-scrollbar-track{background:transparent}
+::selection{background:var(--accent2);color:#fff}
+
 div[data-testid="stAlert"]{border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--text)}
 div[data-testid="stAlert"] p{font-size:.88rem}
 [data-testid="stExpander"]{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
@@ -283,8 +176,8 @@ div[data-testid="stAlert"] p{font-size:.88rem}
 .stTabs [aria-selected="true"] p{color:var(--accent)!important;font-weight:700}
 [data-testid="stSlider"] [role="slider"]{background-color:var(--accent)!important;border-color:var(--accent)!important}
 [data-testid="stSelectbox"]>div>div{background:var(--panel2)!important;border-color:var(--line2)!important}
-[data-testid="stDownloadButton"]>button,.stButton>button{border-radius:11px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;font-size:.87rem}
-[data-testid="stDownloadButton"]>button:hover,.stButton>button:hover{border-color:var(--accent);color:var(--accent)}
+[data-testid="stDownloadButton"]>button{border-radius:11px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;font-size:.87rem}
+[data-testid="stDownloadButton"]>button:hover{border-color:var(--accent);color:var(--accent)}
 
 /* ---------- brand ---------- */
 .wl-brand{display:flex;align-items:center;gap:11px;margin:0 0 12px}
@@ -406,12 +299,14 @@ div[data-testid="stAlert"] p{font-size:.88rem}
 
 /* ---------- mobile ---------- */
 @media(max-width:820px){
-  /* sidebar becomes a slide-in drawer, never pinned over content */
-  [data-testid="stSidebar"]{min-width:0!important;max-width:min(80vw,300px)!important;width:min(80vw,300px)!important}
-  [data-testid="stSidebar"]>div{padding:.75rem}
-  /* bigger tap targets for nav rows */
-  [data-testid="stSidebar"] .stRadio label{padding:11px 13px;font-size:1rem}
-  [data-testid="stSidebar"] .stRadio label p{font-size:1rem!important}
+  /* header stacks: brand, then search, then actions */
+  .stTextInput{min-width:0;width:100%}
+  .stTextInput input{min-width:0;width:100%}
+  /* pills become a horizontally scrollable strip */
+  [role="radiogroup"]{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  [role="radiogroup"]::-webkit-scrollbar{display:none}
+  [role="radiogroup"] [data-testid="stPillsItem"] button,
+  [role="radiogroup"] button{padding:9px 18px!important;font-size:.95rem!important;white-space:nowrap}
   /* tighter page density */
   [data-testid="stMainBlockContainer"],section.stMain [data-testid="stAppViewBlockContainer"]{padding:.7rem .8rem 4rem!important}
   .wl-pagetitle{font-size:1.35rem}
@@ -427,7 +322,6 @@ div[data-testid="stAlert"] p{font-size:.88rem}
   .wl-kpi .val{font-size:1.4rem}
   .wl-section h3{font-size:1.12rem!important}
   .wl-foot{font-size:.64rem;line-height:1.45}
-  .wl-topbar{gap:7px}
 }
 @media(max-width:480px){
   .wl-kpis{grid-template-columns:1fr 1fr!important}
