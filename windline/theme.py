@@ -66,7 +66,7 @@ DEFAULT_SETTINGS = {"theme": "Black", "radar_opacity": 70, "radar_speed": "Norma
 
 # themes that existed before the Black/White simplification
 _LEGACY_THEMES = {"Midnight": "Black", "Aurora": "Black", "Violet": "Black", "Ember": "Black",
-                  "Jade": "Black", "Slate": "Black", "Daylight": "White", "Rose": "White"}
+                  "Jade": "Black", "Slate": "Black"}
 
 
 def load_settings() -> dict:
@@ -108,6 +108,8 @@ html,body,[class*="css"]{font-family:'Inter',sans-serif!important;color:var(--te
 #MainMenu,footer{visibility:hidden}
 [data-testid="stDecoration"],[data-testid="stStatusWidget"],[data-testid="stBaseButton-header"]{display:none}
 [data-testid="stToolbar"]{background:transparent;pointer-events:none}
+button,[data-testid="stBaseButton-secondary"]{pointer-events:auto!important}
+button>*,[data-testid="stBaseButton-secondary"] *{pointer-events:none!important}
 [data-testid="stToolbar"] button{pointer-events:auto}
 /* ---------- layout ---------- */
 .block-container{max-width:1420px;padding:1.1rem 2rem 2.8rem}
@@ -126,10 +128,10 @@ div[data-testid="column"]{min-width:0}
 .stTextInput label{display:none}
 [data-testid="stBaseButton-secondary"],.stButton>button{border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);
   font-weight:600;font-size:.85rem;padding:8px 15px;transition:border-color .15s,color .15s,transform .15s}
-[data-testid="stBaseButton-secondary"]:hover,.stButton>button:hover{border-color:var(--accent2);color:var(--text);transform:translateY(-1px)}
+[data-testid="stBaseButton-secondary"]:hover,.stButton>button:hover{border-color:var(--accent2);color:var(--text)}
 [data-testid="stPopoverButton"]{border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);
   font-size:1rem;padding:7px 14px;transition:border-color .15s,color .15s,transform .15s}
-[data-testid="stPopoverButton"]:hover{border-color:var(--accent2);color:var(--text);transform:translateY(-1px)}
+[data-testid="stPopoverButton"]:hover{border-color:var(--accent2);color:var(--text)}
 [data-testid="stPopoverBody"]{background:var(--panel)!important;border:1px solid var(--line)!important;
   box-shadow:0 18px 44px rgba(0,0,0,.28)!important}
 [data-testid="stPopoverBody"] [data-testid="stWidgetLabel"] p,
@@ -142,7 +144,7 @@ div[data-testid="column"]{min-width:0}
   background:var(--panel)!important;color:var(--muted)!important;font:600 .87rem 'Inter',sans-serif!important;
   padding:7px 17px!important;transition:all .15s ease}
 [role="radiogroup"] [data-testid="stPillsItem"] button:hover,
-[role="radiogroup"] button:hover{border-color:var(--accent2)!important;color:var(--text)!important;transform:translateY(-1px)}
+[role="radiogroup"] button:hover{border-color:var(--accent2)!important;color:var(--text)!important}
 [role="radiogroup"] [data-testid="stPillsItem"] button[aria-pressed="true"],
 [role="radiogroup"] [data-testid="stPillsItem"] button[aria-checked="true"],
 [role="radiogroup"] button[aria-pressed="true"],
