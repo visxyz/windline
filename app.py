@@ -155,12 +155,17 @@ def _alerts(lat: float, lon: float) -> dict:
 
 try:
     raw = _load((place["lat"], place["lon"]), place["lat"], place["lon"], place["timezone"])
+    ctx = data.prepare(raw)
 except Exception as ex:
-    st.error("The forecast service is temporarily unavailable. Check your connection and refresh.")
+    st.markdown("<div class='wl-note'>🛰️ <b>The forecast service didn’t respond properly just now.</b> "
+                "This is a temporary upstream hiccup — your data isn’t gone. Try again in a moment.</div>",
+                unsafe_allow_html=True)
     st.caption(f"Details: {ex}")
+    if st.button("↻ Retry now", key="retry_feed"):
+        data.fetch_forecast.clear()
+        st.rerun()
     st.stop()
 
-ctx = data.prepare(raw)
 current, hourly, daily, now = ctx["current"], ctx["hourly"], ctx["daily"], ctx["now"]
 up = data.upcoming(hourly, now)
 utc_off = int(raw.get("utc_offset_seconds") or 0)
@@ -577,22 +582,31 @@ elif page == "Wind":
 
 # ================================================================== LIVE RADAR
 elif page == "Radar":
-    page_header("Radar", "National radar, animated for the past two hours.")
+    page_header("Radar", "National rain, snow and clouds — animated for the past two hours.")
     lat, lon = place["lat"], place["lon"]
     radar = data.fetch_radar_frames()
     opacity = SETTINGS["radar_opacity"] / 100
     speed = {"Slow": 1100, "Normal": 750, "Fast": 420}[SETTINGS["radar_speed"]]
 
     if radar.get("ok"):
-        frames = radar["frames"]  # chronological: past frames, then nowcasts if present
+        all_frames = radar["frames"]
+        has_sat = any(f["kind"] == "sat" for f in all_frames)
+        layer_opts = ["Rain & snow", "Cloud tops"] if has_sat else ["Rain & snow"]
+        layer = st.segmented_control("Layer", layer_opts, key="radar_layer")
+        SCHEMES = {"Universal Blue": 2, "TITAN": 3, "The Weather Channel": 4, "Meteored": 5,
+                   "NEXRAD": 6, "Rainbow": 7, "Dark Sky": 8, "Original": 1}
+        scheme_name = st.selectbox("Color scheme", list(SCHEMES), index=0, key="radar_scheme")
+        SCHEME = SCHEMES[scheme_name]
+        kinds = ("sat",) if layer == "Cloud tops" else ("past", "nowcast")
+        frames = [f for f in all_frames if f["kind"] in kinds]  # chronological
         labels = []
         for f in frames:
             t_local = (datetime.fromtimestamp(f["time"], tz=timezone.utc) + pd.Timedelta(seconds=utc_off))
-            tag = "Forecast" if f["kind"] == "nowcast" else "Radar"
+            tag = {"nowcast": "Forecast", "sat": "Clouds"}.get(f["kind"], "Radar")
             labels.append(f"{tag} · {t_local.strftime('%I:%M %p').lstrip('0')}")
         frames_js = json.dumps([f["path"] for f in frames])
         labels_js = json.dumps(labels)
-        start_idx = len([f for f in frames if f["kind"] == "past"]) - 1  # newest completed scan
+        start_idx = len([f for f in frames if f["kind"] != "sat"]) - 1 if any(f["kind"] != "sat" for f in frames) else len(frames) - 1  # newest completed scan
         st.markdown(
             f"<div class='wl-note' style='margin-bottom:10px'>Newest scan: <b>{ui.esc(labels[start_idx])}</b> · "
             "updates every ~10 minutes. Use Play to replay the last two hours.</div>",
@@ -613,15 +627,18 @@ elif page == "Radar":
     <script>
     const LAT={lat!r}, LON={lon!r}, NAME={json.dumps(place["name"])};
     const FRAMES={frames_js}, LABELS={labels_js}, START={max(start_idx, 0)};
-    const OPACITY={opacity!r}, SPEED={speed};
+    const OPACITY={opacity!r}, SPEED={speed}, SCHEME={SCHEME}, LAYER={json.dumps(layer)};
     const map = L.map('wl-map', {{zoomControl:true}}).setView([LAT,LON], 7);
     const base = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{{z}}/{{y}}/{{x}}',
-      {{maxZoom:16, attribution:'Basemap © Esri · Radar © RainViewer'}}).addTo(map);
+      {{maxZoom:16, attribution:'Basemap © Esri · Radar & clouds © RainViewer'}}).addTo(map);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{{z}}/{{y}}/{{x}}',
       {{maxZoom:16, opacity:.85, pane:'tilePane', zIndex:450}}).addTo(map);
     let layers = [], errors = 0, current = START, timer = null;
     FRAMES.forEach((p, i) => {{
-      const l = L.tileLayer('https://tilecache.rainviewer.com' + p + '/256/{{z}}/{{x}}/{{y}}/2/1_1.png',
+      const url = LAYER === 'Cloud tops'
+        ? 'https://tilecache.rainviewer.com' + p + '/color/' + SCHEME + '/0/256_{{z}}_{{x}}_{{y}}.jpg'
+        : 'https://tilecache.rainviewer.com' + p + '/256/{{z}}/{{x}}/{{y}}/' + SCHEME + '/1_1.png';
+      const l = L.tileLayer(url,
         {{maxZoom:16, opacity: 0, zIndex: 300 + i}});
       l.on('tileerror', () => {{ errors++; if (errors > 10) document.getElementById('wl-warn').style.display='block'; }});
       layers.push(l);
@@ -645,8 +662,9 @@ elif page == "Radar":
     show(START);
     </script>"""
         components.html(radar_html, height=665, scrolling=False)
-        st.caption("Radar imagery © RainViewer, aggregated from national weather services. "
-                   "Frames carry their own timestamps above the map.")
+        st.caption("Radar & satellite imagery © RainViewer, aggregated from national weather services. "
+                   "Radar renders rain and snow with their own timestamps above the map; "
+                   "cloud tops are satellite infrared when RainViewer publishes frames.")
     else:
         # fallback: Iowa Environmental Mesonet NEXRAD mosaic (also keyless)
         st.info(f"Radar frame service is unavailable right now ({radar.get('reason','')}). "

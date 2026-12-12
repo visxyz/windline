@@ -11,6 +11,7 @@ from __future__ import annotations
 import streamlit as st
 import pandas as pd
 import requests
+import time
 
 API = "https://api.open-meteo.com/v1/forecast"
 GEOCODE = "https://geocoding-api.open-meteo.com/v1/search"
@@ -184,16 +185,37 @@ def _forecast_params(lat: float, lon: float, tz: str, model: str | None = None) 
     return params
 
 
-def _get_json(params: dict, timeout: int = 30) -> dict:
-    res = requests.get(API, params=params, timeout=timeout)
-    res.raise_for_status()
-    return res.json()
+def _get_json(params: dict, timeout: int = 30, retries: int = 3) -> dict:
+    """GET with short retries so one hiccup doesn't fail the request."""
+    last: Exception = RuntimeError("unreachable")
+    for attempt in range(retries):
+        try:
+            res = requests.get(API, params=params, timeout=timeout)
+            if res.status_code in (502, 503, 504) and attempt < retries - 1:
+                time.sleep(1.2 * (attempt + 1))  # upstream blip — try again
+                continue
+            res.raise_for_status()
+            return res.json()
+        except (requests.Timeout, requests.ConnectionError) as ex:
+            last = ex
+            if attempt < retries - 1:
+                time.sleep(1.2 * (attempt + 1))
+    raise last
 
 
 @st.cache_data(ttl=600, show_spinner=False)
 def fetch_forecast(lat: float, lon: float, tz: str) -> dict:
-    """Primary forecast feed (Open-Meteo best-match blend). Returns raw JSON."""
-    return _get_json(_forecast_params(lat, lon, tz))
+    """Primary forecast feed (Open-Meteo best-match blend). Returns raw JSON.
+
+    The response is shape-checked before caching: a degenerate 200 (rate-limit
+    notice, empty body, partial outage) must never enter the cache, or every
+    visitor would crash on it until the TTL expires.
+    """
+    data = _get_json(_forecast_params(lat, lon, tz))
+    hourly = (data or {}).get("hourly") or {}
+    if not hourly.get("time") and not (data or {}).get("current"):
+        raise ValueError("Forecast service returned an unusable response (no hourly or current data).")
+    return data
 
 
 @st.cache_data(ttl=1200, show_spinner=False)
@@ -234,7 +256,8 @@ def fetch_radar_frames() -> dict:
         j = res.json()
         frames = []
         for kind, group in (("past", (j.get("radar") or {}).get("past") or []),
-                            ("nowcast", (j.get("radar") or {}).get("nowcast") or [])):
+                            ("nowcast", (j.get("radar") or {}).get("nowcast") or []),
+                            ("sat", (j.get("satellite") or {}).get("infrared") or [])):
             for f in group:
                 frames.append({"time": int(f["time"]), "path": f["path"], "kind": kind})
         return {"ok": True, "host": j.get("host") or "https://tilecache.rainviewer.com",
